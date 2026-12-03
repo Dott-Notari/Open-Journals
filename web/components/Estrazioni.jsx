@@ -24,6 +24,7 @@ function sintesi(e) {
     const nomi = p.testate.map((k) => trovaFonte(k)?.nome ?? k);
     pezzi.push(`${nomi.length} testate: ${nomi.length > 4 ? `${nomi.slice(0, 4).join(', ')} e altre ${nomi.length - 4}` : nomi.join(', ')}`);
   }
+  if (p.proxy) pezzi.push('connessione tramite proxy');
   if (p.dal) pezzi.push(`dal ${giorno.format(new Date(p.dal))} al ${giorno.format(new Date(p.al))}`);
   if (p.link) pezzi.push(`${p.link.length} link`);
   if (p.elenco) pezzi.push('da una pagina elenco');

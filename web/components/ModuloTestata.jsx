@@ -10,13 +10,14 @@ import { inviaEstrazione, lista } from '@/lib/invia';
 import { FONTI_INDIRIZZI } from '@/lib/guida';
 import { fuoriArchivio, limitiDate, giorno } from '@/lib/fonti';
 import CampoData from './CampoData';
+import SceltaConnessione from './SceltaConnessione';
 
 const MODI = [['data', 'Periodo', CalendarRange], ['elenco', 'Pagina elenco', LayoutList], ['link', 'Link', Link2]];
 const FORMATI = [['docx', 'Word'], ['txt', 'Testo'], ['html', 'HTML'], ['xlsx', 'Excel'], ['jsonl', 'JSONL'], ['tlab', 'T-LAB']];
 const LINGUE = { en: ' (in inglese)', es: ' (in spagnolo)', fr: ' (in francese)', ca: ' (in catalano)' };
 const ESEMPI = { es: 'migrante*, frontera…', en: 'migrant*, border…', fr: 'migrant*, frontière…', ca: 'migrant*, frontera…' };
 
-export default function ModuloTestata({ fonte }) {
+export default function ModuloTestata({ fonte, docente = false }) {
   const router = useRouter();
   const g = fonte.guida;
   const [modo, setModo] = useState('data');
@@ -51,6 +52,7 @@ export default function ModuloTestata({ fonte }) {
     }
     p.formati = d.getAll('formati');
     if (d.get('max')) p.max_articoli = Number(d.get('max'));
+    if (docente && d.get('proxy') === 'on') p.proxy = true;
     setInvio(true); setErrore('');
     const msg = await inviaEstrazione(fonte.chiave, modo, p);
     if (msg) { setErrore(msg); setInvio(false); return; }
@@ -122,7 +124,7 @@ export default function ModuloTestata({ fonte }) {
                 <summary style={{ cursor: 'pointer', minHeight: 32 }} className="tenue">Opzioni avanzate</summary>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
                   <label className="gettone" style={{ alignSelf: 'flex-start' }}>
-                    <input type="checkbox" checked={indirizzi === 'gdelt'} onChange={(e) => setIndirizzi(e.target.checked ? 'gdelt' : 'auto')} />GDELT, sperimentale
+                    <input type="checkbox" checked={indirizzi === 'gdelt'} onChange={(e) => setIndirizzi(e.target.checked ? 'gdelt' : 'auto')} />GDELT
                   </label>
                   <span className="aiuto">{FONTI_INDIRIZZI.gdelt[1]}</span>
                   {indirizzi === 'gdelt' && (
@@ -159,6 +161,7 @@ export default function ModuloTestata({ fonte }) {
             <input className="campo" type="number" name="max" min={1} inputMode="numeric" placeholder="Tutti" />
           </label>
         </fieldset>
+        {docente && <SceltaConnessione />}
       </div>
       <p className="tenue riga" style={{ gap: 8, fontSize: 14 }}>
         <Newspaper size={16} aria-hidden="true" />La stessa ricerca su più testate insieme?

@@ -63,6 +63,7 @@ class Parametri:
     parole_gdelt: list = field(default_factory=list)   # parole in inglese per GDELT
     formati: list = field(default_factory=list)
     max_articoli: Optional[int] = None
+    proxy: bool = False            # connessione tramite proxy (PROXY_URL o YT_PROXY nell'ambiente)
 
     def d_dal(self) -> Optional[date]:
         return date.fromisoformat(self.dal) if self.dal else None
@@ -74,6 +75,7 @@ class Parametri:
         """Ciò che identifica un'estrazione ai fini della ripresa (i formati possono cambiare)."""
         d = asdict(self)
         d.pop("formati", None)
+        d.pop("proxy", None)
         return d
 
     def to_dict(self):

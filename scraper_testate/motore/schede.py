@@ -343,6 +343,18 @@ S["ilnapolista"] = dict(
            "in flash-news, serie-a, edicola"],
     consigli="Per il solo Napoli: elenco https://www.ilnapolista.it/category/napoli/ oppure parole chiave sul sito intero.",
 )
+S["napolipiu"] = dict(
+    nome="Napolipiù", sito="https://napolipiu.com", piattaforma="WordPress",
+    archivio=("sì, dal 2014", "API REST di WordPress con filtro per date (verificato su 2020 e 2025); "
+                              "circa 57.000 articoli"),
+    ricerca=("sì", "API REST di WordPress con ricerca e filtro per date"),
+    elenchi="non affidabili: il tema non ordina per data le pagine di categoria; molte categorie sono ferme (calcio-napoli all’ottobre 2026, altre al 2025)",
+    rss="/feed/", testo="integrale",
+    robots="consente tutto salvo /wp-admin/; sitemap WordPress (wp-sitemap.xml) e sitemap news",
+    wayback="non necessaria", gdelt="copertura scarsa",
+    altre=["trovata con il sondaggio diretto (3 dicembre 2026), senza reverse-api-engineer"],
+    consigli="Archivio per data o parole chiave con la ricerca dell'API.",
+)
 
 ESCLUSE = {
     "The Times / The Sunday Times": "robots.txt «Disallow: /» per tutti: nessun accesso automatico consentito",

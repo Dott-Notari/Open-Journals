@@ -54,7 +54,8 @@ def parametri_da_riga(dati):
         cerca_in=p.get("cerca_in", "testo"), formati=list(p.get("formati", [])),
         fonte=p.get("fonte", "auto"), usa_ricerca=bool(p.get("usa_ricerca", True)),
         parole_gdelt=list(p.get("parole_gdelt", [])),
-        max_articoli=p.get("max_articoli"))   # None: nessun limite
+        max_articoli=p.get("max_articoli"),   # None: nessun limite
+        proxy=bool(p.get("proxy", False)))    # scelta del docente: tutte le richieste dal secret YT_PROXY
 
 
 def prepara_ansa(par, sb, rete, stato):
@@ -181,7 +182,7 @@ def esegui_rassegna_piattaforma(dati, sb, stato, impostazioni):
         modalita="data", dal=p["dal"], al=p["al"], parole=list(p.get("parole", [])),
         tutte=bool(p.get("tutte", False)), escludi_riservati=False, cerca_in=p.get("cerca_in", "testo"),
         formati=list(p.get("formati", [])), max_articoli=p.get("max_articoli"),
-        usa_ricerca=bool(p.get("usa_ricerca", True)))
+        usa_ricerca=bool(p.get("usa_ricerca", True)), proxy=bool(p.get("proxy", False)))
     chiavi = chiavi_rassegna(p["testate"])
     radice = f"{date.today().isoformat()}_{descrittore_rassegna(par, chiavi)}"
     righe = ["Rassegna stampa: ogni testata è stata interrogata con il proprio metodo e la propria",

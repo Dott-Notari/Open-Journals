@@ -58,7 +58,7 @@ def collauda_testata(chiave):
         if "AVVISI SULLA COPERTURA" in scheda:
             righe.append("Avvisi: " + scheda.split("AVVISI SULLA COPERTURA")[1].split("\n\n")[0].strip())
     except Exception as e:
-        righe.append(f"Errore nell'estrazione di prova: {e.__class__.__name__}: {str(e)[:200]}")
+        righe.append(f"Errore nell'estrazione di controllo: {e.__class__.__name__}: {str(e)[:200]}")
         errori += 1
     paginazione_ok = True
     for base in getattr(t, "elenchi_prova", ()) or ():

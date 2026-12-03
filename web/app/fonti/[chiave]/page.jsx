@@ -20,9 +20,10 @@ export default async function PaginaFonte({ params }) {
   const fonte = trovaFonte(chiave);
   if (!fonte) notFound();
   const sb = await supabaseServer();
-  const [{ data: st }, { data: imp }] = await Promise.all([
+  const [{ data: st }, { data: imp }, { data: docente }] = await Promise.all([
     sb.from('stato_testate').select('attiva,disponibile_online,esito_collaudo').eq('chiave', chiave).single(),
     sb.from('impostazioni').select('ansa_estrazioni_attive,yt_max_durata_minuti').single(),
+    sb.rpc('e_docente'),
   ]);
   const disponibile = !!(st?.attiva && st?.disponibile_online) && !(chiave === 'ansa' && !imp?.ansa_estrazioni_attive);
   const s = statoFonte({ disponibile, esito: st?.esito_collaudo ?? 'mai' });
@@ -56,7 +57,7 @@ export default async function PaginaFonte({ params }) {
               <Laptop size={24} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
               <p>Per ora {fonte.nome} si scarica solo con lo scraper del corso installato sul computer.</p>
             </div>
-          ) : video ? <ModuloYouTube /> : <ModuloTestata fonte={fonte} />}
+          ) : video ? <ModuloYouTube /> : <ModuloTestata fonte={fonte} docente={docente === true} />}
         </div>
       </Rivela>
     </main>

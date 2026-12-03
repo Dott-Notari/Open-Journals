@@ -175,6 +175,11 @@ Object.assign(GUIDA, {
     elenco: 'Categorie con tutte le pagine successive. Per il solo Napoli: /category/napoli/.',
     consiglio: "Per avere solo il Napoli usa la pagina elenco /category/napoli/; per un tema, le parole chiave sul sito intero.",
   }),
+  napolipiu: wp('dal settembre 2014', '', {
+    periodo: "Archivio completo dal settembre 2014, circa 57.000 articoli, letto dall'API di WordPress con il filtro per date.",
+    elenco: "Delle categorie si legge solo la prima pagina: il sito non le ordina per data e molte sono ferme da mesi.",
+    consiglio: "Archivio per data, oppure parole chiave con la ricerca del sito.",
+  }),
   // Venezuela
   elnacional: mappa("Circa 316 sitemap in ordine cronologico, filtrate per data di modifica. L'API di WordPress è esclusa dal robots.txt.", 'in spagnolo'),
   ultimasnoticias: wp('', 'in spagnolo', { periodo: "Archivio letto dall'API di WordPress con il filtro per date, circa 200.000 articoli." }),
@@ -241,5 +246,5 @@ export const FONTI_INDIRIZZI = {
   archivio: ['Archivio', 'Sitemap, archivi ed elenchi della testata.'],
   ricerca: ['Ricerca del sito', 'Solo il motore di ricerca della testata. Servono parole chiave.'],
   wayback: ['Wayback', 'Prende gli indirizzi dall\'Internet Archive e scarica gli articoli dal sito della testata. Raggiunge periodi che l\'archivio non copre, ma è lento.'],
-  gdelt: ['GDELT', 'Indice internazionale delle notizie, interrogato con parole in inglese. Sperimentale: copertura parziale e risposte non sempre disponibili.'],
+  gdelt: ['GDELT', 'Indice internazionale delle notizie, interrogato con parole in inglese. Copertura parziale e risposte non sempre disponibili.'],
 };

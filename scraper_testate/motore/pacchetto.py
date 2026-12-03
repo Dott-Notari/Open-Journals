@@ -44,6 +44,7 @@ COPERTURA = {
     "spazionapoli": ("2020-01-01", "sitemap annuali; il robots.txt esclude gli articoli 2011-2019", None),
     "ilnapolista": ("2010-03-24", "completo tramite API WordPress (tutto il sito, non solo la categoria Napoli)",
                     "filtro per date sul sito"),
+    "napolipiu": ("2014-09-30", "completo tramite API WordPress", "filtro per date sul sito"),
 }
 
 STATO = {"guardian": "non attivata: serve la chiave GUARDIAN_API_KEY, il progetto ha scelto di non usarla"}
@@ -215,6 +216,22 @@ def _md_interfaccia(campi):
           "e `testate/<chiave>/scheda_estrazione.txt`.",
           "- Una testata che non si può interrogare viene saltata e segnalata nella scheda della rassegna, senza fermare le altre.",
           "- `tempo_max` vale per l'insieme delle testate; `max_articoli` vale per ciascuna testata.", "",
+          "## Novità della versione 1.17 rispetto alla 1.16", "",
+          "- Testata napoletana in più nel gruppo `napoli` (7 in tutto): napolipiu (Napolipiù), API REST di WordPress "
+          "con filtro per date e ricerca, archivio dal settembre 2014. Nessuna modalità elenco: il tema non ordina "
+          "per data le pagine di categoria.",
+          "- `motore/rete.py` alza il limite di intestazioni HTTP di `http.client` (100 → 1000): Napolipiù ne manda di più "
+          "in HTTP/1.1 e `requests` falliva con «got more than 100 headers».",
+          "- YouTube: i sottotitoli si scaricano con il downloader di yt-dlp (`scarica_sottotitoli`); l'indirizzo "
+          "timedtext scaricato a parte riceveva 429 anche da IP normali.",
+          "- Testate: nuovo campo `Parametri.proxy` (booleano, predefinito False). Con True `esegui` ed `esegui_rassegna` "
+          "fanno passare tutte le richieste dal proxy letto da `PROXY_URL` o `YT_PROXY` nell'ambiente (`rete.attiva_proxy`); "
+          "robots.txt, User-Agent e pause restano invariati. La scheda riporta la connessione e i MB ricevuti "
+          "(`Rete.proxy`, `Rete.mb()`). Si può anche passare `Rete(proxy=url)`.",
+          "- YouTube: nuovo campo `ParametriYT.proxy` (proxy HTTP/SOCKS per yt-dlp); con IPRoyal si aggiunge da solo una "
+          "sessione sticky di 30 minuti per estrazione. Sulla piattaforma lo legge `youtube_piattaforma.py` dal secret "
+          "`YT_PROXY` (file pronti in `piattaforma/youtube_proxy/`).",
+          "- Nessun cambiamento nell'interfaccia del motore.", "",
           "## Novità della versione 1.16 rispetto alla 1.15", "",
           "- Testate francesi, gruppo `francesi` (16, `motore/testate/francia.py`): lemonde, lefigaro, 20minutesfr, "
           "franceinfo, bfmtv, lci, cnews, france24, latribune, humanite, lacroix, lobs, lexpress, mediapart, canard, courrier.",
@@ -290,26 +307,35 @@ L'interfaccia del motore (`esegui`, `esegui_rassegna`, `Parametri`) non cambia.
    ({gruppi_nuovi}) ai valori ammessi di `gruppo`, inserisci le {n_nuove} testate nuove in `stato_testate` (chiave, nome, domini, ordine,
    fonti consentite, gruppo) e aggiorna ciò che nel database controlla domini e fonti. Le testate nuove nascono
    non disponibili e le accende il collaudo, come per la 0008. Deve potersi rieseguire senza danni.
-4. **Aggiorna l'interfaccia**: i gruppi «Videogiochi», «Francesi» e «Spagnole» nella griglia delle fonti e nella
-   rassegna stampa (caselle per gruppo: {tutti_gruppi}), `web/lib/fonti.js` e i testi della guida.
-   **Loghi: i {n_loghi} loghi delle testate nuove non ci sono ancora**; li caricherò io più avanti in
-   `web/public/loghi/<chiave>.webp`. Prevedi quindi un ripiego che funzioni da subito (per esempio il nome della
-   testata in un riquadro) quando il file manca, e fai in modo che per aggiungere un logo basti caricare il file
-   con il nome giusto e, se serve, una voce in `RAPPORTI`. I loghi esistenti restano come sono.
-5. **Controlla i limiti di tempo e le coperture**: VGC impiega 2-3 minuti a trovare gli estremi del periodo (il
-   robots.txt chiede 5 secondi tra le richieste), Kotaku verifica tutti gli articoli del mese, CNews e Courrier
-   international chiedono 10 secondi tra le richieste. Per le testate con copertura «solo recente» (ABC,
-   El Confidencial, 20minutos, El Español, Libertad Digital, testate Vocento, Vandal, Hobby Consolas) vale l'avviso con
-   `fonte = wayback`. Valgono le stesse durate massime
-   delle altre testate; mostra all'utente il testo `consigli` della testata.
-6. **Restituiscimi** l'elenco delle modifiche, i file modificati completi (o un nuovo zip con la stessa struttura
+4. **Aggiorna l'interfaccia**: {passo_interfaccia}
+   **Loghi: {n_loghi} testate nuove non hanno ancora il logo** ({senza_logo}); li caricherò io in
+   `web/public/loghi/<chiave>.webp`. Il ripiego col nome della testata deve funzionare da subito, e per aggiungere
+   un logo deve bastare caricare il file con il nome giusto e, se serve, una voce in `RAPPORTI`. I loghi esistenti
+   restano come sono. I loghi già pronti sono in `08_file_piattaforma/web/public/loghi/`: copiali e aggiungi in
+   `RAPPORTI` la voce larghezza/altezza (napolipiu: 3.83).
+5. **Controlla i limiti di tempo e le coperture** delle testate nuove (`consigli` e `copertura` nel JSON): valgono le
+   stesse durate massime delle altre testate; mostra all'utente il testo `consigli` della testata.
+6. **Connessione tramite proxy** (già decisa da me, non è un'eccezione da discutere):
+   - Copia i file di `08_file_piattaforma/` agli stessi percorsi: `piattaforma/youtube_piattaforma.py` e i workflow
+     `estrazione.yml` e `collaudo.yml` (in `caricamento_piattaforma.zip` stanno in `2_workflow/`). Passano il secret
+     `YT_PROXY`, già creato su GitHub, al passo di estrazione e di collaudo. YouTube lo usa sempre.
+   - Per le testate il proxy è un'**opzione dell'estrazione**: `Parametri.proxy` (booleano, predefinito `False`).
+     Con `True` il motore legge `YT_PROXY` dall'ambiente e fa passare da lì tutte le richieste; la scheda di
+     estrazione riporta «Connessione: tramite proxy» e i MB ricevuti.
+   - Nell'interfaccia: una casella «Connessione tramite proxy» nelle impostazioni dell'estrazione e della rassegna,
+     **visibile solo al docente**; il valore va salvato nei parametri dell'estrazione e passato a `Parametri(proxy=…)`.
+   - Rinnova il controllo dei parametri lato database, se ne esiste uno, per accettare il campo `proxy`.
+7. **Nessuna dicitura di prova o test nell'interfaccia**: niente «prova», «test», «sperimentale» o simili in
+   etichette, guida, messaggi o nomi visibili. Le opzioni hanno nomi neutri.
+8. **Restituiscimi** l'elenco delle modifiche, i file modificati completi (o un nuovo zip con la stessa struttura
    di `caricamento_piattaforma.zip`) e una breve lista di controlli da fare dopo la pubblicazione: migrazione,
    collaudo, un'estrazione di prova per testata nuova con le date di `05_esiti_prove.json`.
 
 ## Vincoli da rispettare (non negoziabili)
 - Il motore deve continuare a rispettare il robots.txt, a usare il suo User-Agent dichiarato e le pause minime.
   Non aggiungere opzioni per disattivare questi controlli.
-- Nessun aggiramento di paywall, verifiche anti-bot, login altrui o copie archiviate per leggere testi riservati.
+- Nessun aggiramento di paywall, CAPTCHA, login altrui o copie archiviate per leggere testi riservati. Il proxy
+  del passo 6 e il provider di token YouTube sono scelte già fatte dal docente e restano.
   Gli articoli riservati restano segnalati e con il testo che la testata rende pubblico.
 - Le testate escluse (sezione `escluse` del JSON) non vanno aggiunte.
 - Il Guardian resta non attivo finché non lo chiedo.
@@ -407,6 +433,14 @@ def scrivi_pacchetto(cartella=None, log=print):
         elenco_nuove="\n".join(f"- gruppo `{g}` ({len(ks)}): " + ", ".join(ks) for g, ks in per_gruppo.items()),
         gruppi_nuovi=", ".join(f"`{g}`" for g in per_gruppo if g not in on["gruppi"]) or "nessuno",
         tutti_gruppi=", ".join(ordine_gruppi),
+        senza_logo=", ".join(senza_logo) or "nessuna",
+        passo_interfaccia=(
+            "aggiungi i gruppi nuovi (" + ", ".join(g for g in per_gruppo if g not in on["gruppi"]) +
+            ") nella griglia delle fonti e nella rassegna stampa (caselle per gruppo: " + ", ".join(ordine_gruppi) +
+            "), `web/lib/fonti.js` e i testi della guida."
+            if any(g not in on["gruppi"] for g in per_gruppo) else
+            "nessun gruppo nuovo: le testate nuove entrano nei gruppi esistenti. Aggiungile a `web/lib/fonti.js` "
+            "(nome, gruppo, ordine) e, se la guida elenca le testate del gruppo, anche lì. Non toccare il resto."),
         migrazione=f"{num:04d}_motore_{versione_file.replace('.', '')}.sql")
     (cartella / "00_LEGGIMI.md").write_text(LEGGIMI.format(**sostituzioni), encoding="utf-8")
     (cartella / "01_ISTRUZIONI_PER_CLAUDE.md").write_text(ISTRUZIONI.format(**sostituzioni), encoding="utf-8")
@@ -458,6 +492,10 @@ def scrivi_pacchetto(cartella=None, log=print):
             z.write(f, f.name)
         if (cartella / "caricamento_piattaforma.zip").exists():
             z.write(cartella / "caricamento_piattaforma.zip", "caricamento_piattaforma.zip")
+        extra = cartella / "youtube_proxy"
+        for f in sorted(extra.rglob("*")) if extra.exists() else []:
+            if f.is_file() and f.name not in ("LEGGIMI.md", ".DS_Store") and "scraper_testate" not in f.parts:
+                z.write(f, "08_file_piattaforma/" + str(f.relative_to(extra)))
     log(f"Pacchetto scritto in {cartella}: {len(nuove)} testate nuove rispetto alla piattaforma online "
         f"({on['versione']}), {len(senza_logo)} loghi mancanti")
     return cartella

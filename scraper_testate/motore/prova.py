@@ -43,8 +43,10 @@ PIANO = {
     "calcionapoli1926": ("data", date(2017, 1, 1), 2, None),
     "spazionapoli": ("data", date(2020, 1, 1), 2, None),
     "ilnapolista": ("data", date(2011, 1, 1), 2, None),
+    "napolipiu": ("data", date(2015, 3, 1), 2, None),
     "calcionapoli1926_parole": ("data", date(2017, 1, 1), 30, None),
     "ilnapolista_parole": ("data", date(2011, 1, 1), 30, None),
+    "napolipiu_parole": ("data", date(2015, 3, 1), 30, None),
     "fatto_parole": ("data", date(2015, 1, 1), 30, None),
     "avvenire_parole": ("data", date(2015, 1, 1), "mese", None),
     "verita_parole": ("data", OGGI - timedelta(days=700), 30, None),
@@ -119,7 +121,7 @@ PIANO["gamereactor_parole"] = ("data", OGGI - timedelta(days=700), 30, None)
 
 PAROLE = {c: ["migrant*"] for c in PIANO if c.endswith(("_parole", "_gdelt"))}
 PAROLE["gamereactor_parole"] = ["nintendo"]
-PAROLE.update({c: ["maradona"] for c in ("calcionapoli1926_parole", "ilnapolista_parole")})
+PAROLE.update({c: ["maradona"] for c in ("calcionapoli1926_parole", "ilnapolista_parole", "napolipiu_parole")})
 FONTE = {c: c.rsplit("_", 1)[1] for c in PIANO if c.endswith(("_wayback", "_gdelt"))}
 PAROLE_GDELT = {c: ["migrants", "refugees"] for c in PIANO if c.endswith("_gdelt")}
 

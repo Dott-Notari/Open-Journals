@@ -43,6 +43,21 @@ from motore.youtube import ParametriYT, cartella_yt, esegui_youtube
 RE_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+
+def _proxy(valore):
+    """--proxy senza valore: PROXY_URL dall'ambiente o dal file .env accanto a scraper.py."""
+    if valore != "env":
+        return valore
+    import os
+    from pathlib import Path
+    if os.environ.get("PROXY_URL"):
+        return os.environ["PROXY_URL"]
+    env = Path(__file__).with_name(".env")
+    for riga in (env.read_text().splitlines() if env.exists() else []):
+        if riga.startswith("PROXY_URL="):
+            return riga.split("=", 1)[1].strip()
+    raise SystemExit("--proxy: PROXY_URL non trovato né nell'ambiente né in .env")
+
 def data_valida(s):
     if not RE_DATA.match(s):
         raise argparse.ArgumentTypeError("usa il formato AAAA-MM-GG")
@@ -103,6 +118,7 @@ def opzioni_comuni(sp):
     sp.add_argument("--pausa", type=float, default=PAUSA_DEFAULT, help="secondi tra le richieste (minimo 1)")
     sp.add_argument("--cartella", default=None, help="radice alternativa al Desktop/Scraper_Testate")
     sp.add_argument("--no-grezzi", action="store_true", help="non conservare gli HTML originali")
+    sp.add_argument("--proxy", action="store_true", help="connessione tramite il proxy di PROXY_URL (file .env)")
 
 
 def riga_di_comando(argv):
@@ -177,6 +193,8 @@ def riga_di_comando(argv):
     sp.add_argument("--timecode-docx", action="store_true")
     sp.add_argument("--cookies-from-browser", default=None, help="chrome, firefox, safari, edge")
     sp.add_argument("--cookies-file", default=None)
+    sp.add_argument("--proxy", nargs="?", const="env", default=None,
+                    help="proxy per YouTube; senza valore usa PROXY_URL del file .env")
     sp.add_argument("--cartella", default=None)
     args = ap.parse_args(argv)
 
@@ -192,7 +210,8 @@ def riga_di_comando(argv):
                         max_video=args.max, trascrizione=args.trascrizione, lingua=args.lingua,
                         modello=args.modello, device=args.device, compute_type=args.compute_type,
                         media=args.media, max_altezza=args.max_altezza, timecode_docx=args.timecode_docx,
-                        cookies_browser=args.cookies_from_browser, cookies_file=args.cookies_file)
+                        cookies_browser=args.cookies_from_browser, cookies_file=args.cookies_file,
+                        proxy=_proxy(args.proxy))
         avvia_youtube(p, args.cartella)
         return
 
@@ -247,7 +266,8 @@ def riga_di_comando(argv):
         return
     comuni = dict(parole=args.parole, tutte=args.tutte, cerca_in=args.cerca_in,
                   escludi_riservati=args.escludi_riservati,
-                  formati=[f for f in args.formati if f in FORMATI], max_articoli=args.max)
+                  formati=[f for f in args.formati if f in FORMATI], max_articoli=args.max,
+                  proxy=args.proxy)
     if args.comando in ("rassegna", "master"):
         if args.dal > args.al:
             sys.exit("La data iniziale è successiva a quella finale.")

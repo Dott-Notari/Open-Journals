@@ -44,10 +44,11 @@ class ParametriYT:
     timecode_docx: bool = False
     cookies_browser: Optional[str] = None
     cookies_file: Optional[str] = None
+    proxy: Optional[str] = None                     # es. proxy residenziale (http://utente:pw@host:porta)
 
     def chiave_ripresa(self):
         d = asdict(self)
-        for k in ("media", "timecode_docx", "cookies_browser", "cookies_file", "device", "compute_type"):
+        for k in ("media", "timecode_docx", "cookies_browser", "cookies_file", "proxy", "device", "compute_type"):
             d.pop(k, None)
         return d
 
@@ -133,6 +134,27 @@ class _Silenzioso:
     def error(self, m): pass
 
 
+_SESSIONE_PROXY = {}
+
+
+def proxy_stabile(url):
+    """Proxy a rotazione (IPRoyal): YouTube lega gli indirizzi di sottotitoli e media all'IP che ha aperto la
+    pagina, e con un IP nuovo a ogni richiesta risponde 429. Si aggiunge una sessione «sticky» di 30 minuti,
+    una per esecuzione, se la password non ne ha già una."""
+    from urllib.parse import urlsplit
+    if not url:
+        return url
+    if url not in _SESSIONE_PROXY:
+        parti = urlsplit(url)
+        nuovo = url
+        if parti.password and "iproyal" in (parti.hostname or "") and "_session-" not in parti.password:
+            import secrets
+            pw = f"{parti.password}_session-{secrets.token_hex(4)}_lifetime-30m"
+            nuovo = parti._replace(netloc=parti.netloc.replace(f":{parti.password}@", f":{pw}@", 1)).geturl()
+        _SESSIONE_PROXY[url] = nuovo
+    return _SESSIONE_PROXY[url]
+
+
 def opzioni_base(p: ParametriYT, ffmpeg_loc):
     o = {"logger": _Silenzioso(), "quiet": True, "no_warnings": True, "noprogress": True, "retries": 5,
          "fragment_retries": 5, "socket_timeout": 30, "noplaylist": True,
@@ -143,6 +165,8 @@ def opzioni_base(p: ParametriYT, ffmpeg_loc):
         o["cookiesfrombrowser"] = (p.cookies_browser,)
     if p.cookies_file:
         o["cookiefile"] = p.cookies_file
+    if p.proxy:
+        o["proxy"] = proxy_stabile(p.proxy)
     return o
 
 
@@ -308,6 +332,24 @@ def _appiattisci(info, ydl_cls, flat, profondita=0):
             yield e["url"]
 
 
+def scarica_sottotitoli(url, lingua, tipo, ydl_cls, opts, lavoro_dir):
+    """Sottotitoli scaricati da yt-dlp stesso: l'indirizzo timedtext preso da extract_info, scaricato a parte,
+    oggi risponde 429 (YouTube chiede i parametri che solo il downloader di yt-dlp aggiunge)."""
+    import tempfile
+    base = Path(lavoro_dir or ".")
+    base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base) as tmp:
+        o = dict(opts, skip_download=True, subtitleslangs=[lingua], subtitlesformat="vtt/srv3/srt/best",
+                 writesubtitles=(tipo == "manuali"), writeautomaticsub=(tipo != "manuali"),
+                 outtmpl={"default": str(Path(tmp) / "sub.%(ext)s")})
+        with ydl_cls(o) as ydl:
+            ydl.download([url])
+        file = sorted(Path(tmp).glob("sub.*"))
+        if not file:
+            raise RuntimeError("yt-dlp non ha scritto il file dei sottotitoli")
+        return file[0].read_text(encoding="utf-8", errors="ignore")
+
+
 # ======================================================================== un video
 def elabora_video(url, p, ydl_cls, opts, cart_base, lavoro_dir, ffmpeg, log, dal=None, al=None):
     """Restituisce (Video | None, esito, motivo)."""
@@ -349,8 +391,7 @@ def elabora_video(url, p, ydl_cls, opts, cart_base, lavoro_dir, ffmpeg, log, dal
         lingua, tipo, u = scegli_sottotitoli(info, p.lingua)
         if u:
             try:
-                with ydl_cls(dict(opts, skip_download=True)) as ydl:
-                    grezzo = ydl.urlopen(u).read().decode("utf-8", errors="ignore")
+                grezzo = scarica_sottotitoli(url, lingua, tipo, ydl_cls, opts, lavoro_dir)
                 cue = leggi_vtt(grezzo)
                 if cue:
                     v.metodo, v.lingua = f"sottotitoli YouTube {tipo}", lingua

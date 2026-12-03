@@ -1,6 +1,6 @@
 {
-  "motore": "1.16 (Siti_API)",
-  "generato": "2026-11-26",
+  "motore": "1.17 (Siti_API)",
+  "generato": "2026-12-03",
   "regole_generali": {
     "user_agent": "ScraperDidattico/1.0 (ricerca e didattica universitaria, Sociologia della comunicazione interculturale)",
     "pausa_predefinita_secondi": 2.0,
@@ -1864,6 +1864,83 @@
       "consigli": "Per il solo Napoli: elenco https://www.ilnapolista.it/category/napoli/ oppure parole chiave sul sito intero.",
       "risorse_non_usate": [
         "la categoria Napoli (/category/napoli/) è piccola (circa 4.600 articoli): molte notizie sul Napoli sono in flash-news, serie-a, edicola"
+      ]
+    },
+    {
+      "chiave": "napolipiu",
+      "nome": "Napolipiù",
+      "sito": "https://napolipiu.com",
+      "dominio": "napolipiu.com",
+      "lingua": "it",
+      "gruppo": "napoli",
+      "stato": "attiva",
+      "piattaforma_sito": "WordPress",
+      "modalita": {
+        "data": {
+          "disponibile": true,
+          "copertura_dal": "2014-09-30",
+          "copertura": "completo tramite API WordPress",
+          "come": "API REST di WordPress con filtro per date: archivio completo dal settembre 2014 (circa 57.000 articoli, tutto il sito)",
+          "fonti_consentite": [
+            "auto",
+            "archivio",
+            "ricerca",
+            "wayback",
+            "gdelt"
+          ],
+          "fonte_predefinita": "auto"
+        },
+        "parole_con_ricerca_del_sito": {
+          "disponibile": true,
+          "motore": "API REST di WordPress con ricerca e filtro per date",
+          "solo_parole_intere": false,
+          "profondita": "filtro per date sul sito",
+          "se_non_arriva_al_periodo": "passa da solo all'archivio per data",
+          "motivo_se_assente": null
+        },
+        "parole_come_filtro": {
+          "disponibile": true,
+          "cerca_in": [
+            "testo",
+            "titolo"
+          ],
+          "nota": "con cerca_in=titolo gli articoli senza le parole nell'indirizzo non vengono scaricati"
+        },
+        "elenco": {
+          "disponibile": true,
+          "solo_prima_pagina": true,
+          "paginazione": null,
+          "pagine": "non affidabili: il tema non ordina per data le pagine di categoria; molte categorie sono ferme (calcio-napoli all’ottobre 2026, altre al 2025)"
+        },
+        "link": {
+          "disponibile": true
+        },
+        "wayback": {
+          "disponibile": true,
+          "efficiente": false,
+          "nota": "non necessaria"
+        },
+        "gdelt": {
+          "disponibile": true,
+          "sperimentale": true,
+          "parole": "in inglese (parole_gdelt)",
+          "nota": "copertura scarsa"
+        },
+        "rss": {
+          "nel_motore": false,
+          "nota": "/feed/"
+        }
+      },
+      "vincoli": {
+        "robots_txt": "consente tutto salvo /wp-admin/; sitemap WordPress (wp-sitemap.xml) e sitemap news",
+        "crawl_delay_secondi": null,
+        "pausa_minima_secondi": 1.0,
+        "testo": "integrale",
+        "paywall": "mai aggirato: gli articoli riservati hanno il testo che la testata rende pubblico"
+      },
+      "consigli": "Archivio per data o parole chiave con la ricerca dell'API.",
+      "risorse_non_usate": [
+        "trovata con il sondaggio diretto (3 dicembre 2026), senza reverse-api-engineer"
       ]
     },
     {

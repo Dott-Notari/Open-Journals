@@ -4,6 +4,7 @@ esegui_youtube del motore scrive in una cartella: la si fa lavorare in una carte
 del runner, poi i file video e audio si caricano separatamente (comprimerli non li riduce) e il
 resto, senza la cartella _lavoro, va in uno zip con la stessa struttura della cartella locale.
 """
+import os
 import re
 import shutil
 import tempfile
@@ -49,7 +50,8 @@ def parametri_da_riga(dati):
         modello="small", device="cpu", compute_type="int8",
         media=p.get("media", "entrambi"), max_altezza=p.get("max_altezza"),   # None: migliore disponibile
         timecode_docx=bool(p.get("timecode_docx", False)),
-        cookies_browser=None, cookies_file=None)    # mai cookie di account sulla piattaforma
+        cookies_browser=None, cookies_file=None,    # mai cookie di account sulla piattaforma
+        proxy=os.environ.get("YT_PROXY") or None)   # proxy residenziale dal secret YT_PROXY (facoltativo)
 
 
 def separa_media(cartella):

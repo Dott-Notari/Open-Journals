@@ -8,6 +8,7 @@ import Info from './Info';
 import { inviaEstrazione, lista } from '@/lib/invia';
 import { GRUPPI, fuoriArchivio, oggi } from '@/lib/fonti';
 import CampoData from './CampoData';
+import SceltaConnessione from './SceltaConnessione';
 
 const FORMATI = [['docx', 'Word'], ['txt', 'Testo'], ['html', 'HTML'], ['xlsx', 'Excel'], ['jsonl', 'JSONL'], ['tlab', 'T-LAB']];
 const LINGUE = { it: 'italiano', es: 'spagnolo', en: 'inglese', fr: 'francese', ca: 'catalano' };
@@ -25,7 +26,7 @@ function CasellaGruppo({ stato, onCambio, etichetta }) {
   );
 }
 
-export default function ModuloRassegna({ testate, iniziali, minuti, illimitato }) {
+export default function ModuloRassegna({ testate, iniziali, minuti, illimitato, docente = false }) {
   const router = useRouter();
   const [scelte, setScelte] = useState(() => new Set(iniziali));
   const [dal, setDal] = useState('');
@@ -56,6 +57,7 @@ export default function ModuloRassegna({ testate, iniziali, minuti, illimitato }
     p.formati = d.getAll('formati');
     if (d.get('max')) p.max_articoli = Number(d.get('max'));
     const ricerca = d.get('usa_ricerca') === 'on';
+    if (docente && d.get('proxy') === 'on') p.proxy = true;
     setInvio(true); setErrore('');
     // con una sola testata è un'estrazione normale, con la sua coda
     const msg = elenco.length === 1
@@ -146,6 +148,7 @@ export default function ModuloRassegna({ testate, iniziali, minuti, illimitato }
             <input className="campo" type="number" name="max" min={1} inputMode="numeric" placeholder="Tutti" />
           </label>
         </fieldset>
+        {docente && <SceltaConnessione />}
       </div>
       <Azioni invio={invio} errore={errore} sintesi={sintesi} />
     </form>

@@ -140,7 +140,7 @@ export default function Docente() {
       {scheda === 'fonti' && (
         <section className="vetro scorre" style={{ padding: '12px clamp(6px, 3vw, 24px)' }} aria-label="Fonti">
           <table className="tabella-fonti">
-            <thead><tr><th scope="col">Fonte</th><th scope="col">Collaudo</th><th scope="col">Online</th><th scope="col">Attiva</th></tr></thead>
+            <thead><tr><th scope="col">Fonte</th><th scope="col">Ultimo controllo</th><th scope="col">Online</th><th scope="col">Attiva</th></tr></thead>
             <tbody>
               {fonti.map((f, i) => (
                 <Fragment key={f.chiave}>

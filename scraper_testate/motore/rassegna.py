@@ -18,7 +18,7 @@ from .config import FORMATI, VERSIONE, radice_locale
 from .esecuzione import descrittore, esegui, scrivi_corpus
 from .formati import ascii_slug
 from .modello import Parametri
-from .rete import Rete
+from .rete import Rete, attiva_proxy
 from .testate import GRUPPI, TESTATE, NonSupportato
 
 SOLO_SCHEDA = ("scheda_estrazione.txt",)
@@ -85,6 +85,7 @@ def esegui_rassegna(p: Parametri, testate, destinazione, cartella=None, rete=Non
         raise NonSupportato("La rassegna stampa funziona per intervallo di date (modalita=data)")
     chiavi = chiavi_rassegna(testate)
     rete = rete or Rete(log=log)
+    attiva_proxy(p, rete, log)
     t0, inizio = time.monotonic(), datetime.now().isoformat(timespec="seconds")
     firma = {"parametri": p.chiave_ripresa(), "testate": chiavi}
     stato_file = Path(cartella) / "_rassegna.json" if cartella else None
@@ -162,6 +163,7 @@ def _scheda(p, chiavi, righe, arts, inizio, durata, rete, completata):
     if avvisi:
         R += ["", "AVVISI SULLA COPERTURA"] + [f"  {a}" for a in avvisi]
     R += ["", f"Richieste di rete in questa sessione: {rete.richieste}",
+          f"Connessione: {'tramite proxy' if rete.proxy else 'diretta'}; dati ricevuti circa {rete.mb():.1f} MB",
           f"Indirizzi esclusi dal robots.txt (non scaricati): {len(rete.esclusi)}", "",
           "COME LEGGERE IL CORPUS",
           "  Il corpus unico riunisce gli articoli di tutte le testate in ordine di data. La testata è",

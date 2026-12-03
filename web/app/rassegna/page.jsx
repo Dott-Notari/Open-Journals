@@ -11,9 +11,10 @@ export const metadata = { title: 'Rassegna stampa' };
 export default async function PaginaRassegna({ searchParams }) {
   const { testate: scelte = '' } = await searchParams;
   const sb = await supabaseServer();
-  const [{ data: stati }, { data: imp }] = await Promise.all([
+  const [{ data: stati }, { data: imp }, { data: docente }] = await Promise.all([
     sb.from('stato_testate').select('chiave,attiva,disponibile_online'),
     sb.from('impostazioni').select('ansa_estrazioni_attive,tempo_max_minuti,tempo_illimitato').single(),
+    sb.rpc('e_docente'),
   ]);
   const mappa = Object.fromEntries((stati || []).map((s) => [s.chiave, !!(s.attiva && s.disponibile_online)]));
   const testate = TESTATE.map((f) => ({ ...f, disponibile: !!mappa[f.chiave] && !(f.chiave === 'ansa' && !imp?.ansa_estrazioni_attive) }));
@@ -46,7 +47,7 @@ export default async function PaginaRassegna({ searchParams }) {
         <div data-sale="">
           {!mappa.rassegna ? (
             <div className="vetro" style={{ padding: 24 }}><p>La rassegna stampa al momento è sospesa dal docente. Puoi sempre fare un&apos;estrazione per ogni testata.</p></div>
-          ) : <ModuloRassegna testate={testate} iniziali={iniziali} minuti={minuti} illimitato={illimitato} />}
+          ) : <ModuloRassegna testate={testate} iniziali={iniziali} minuti={minuti} illimitato={illimitato} docente={docente === true} />}
         </div>
       </Rivela>
     </main>

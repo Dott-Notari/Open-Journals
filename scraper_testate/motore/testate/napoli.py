@@ -80,6 +80,25 @@ class IlNapolista(_WordPress):
                          "il comando elenco con https://www.ilnapolista.it/category/napoli/")
 
 
+class NapoliPiu(_WordPress):
+    chiave, nome, dominio = "napolipiu", "Napolipiù", "napolipiu.com"
+    API = "https://napolipiu.com/wp-json/wp/v2/posts"
+    INIZIO = date(2014, 9, 30)
+    # articoli senza data nell'indirizzo (napolipiu.com/<slug>): si escludono categorie e pagine di servizio
+    re_articolo = re.compile(r"^https://napolipiu\.com/(?!category/|tag/|author/|page/|wp-|feed|"
+                             r"(?:contatta-la-redazione|privacy-policy|termini-duso|chi-siamo|mappa-del-sito|"
+                             r"come-disabilitare|benvenuto-community|community-calcio|aggiungi-calcio|"
+                             r"storia-e-cultura-di-napoli)\b)[a-z0-9]+(?:-[a-z0-9]+){2,}$")
+    # il tema non ordina per data le pagine di categoria (in /category/news-live/ il primo articolo era di
+    # sette settimane prima): lo scorrimento degli elenchi non è affidabile, si usa solo l'API
+    paginazione = None
+    note_ricerca_data = ("API REST di WordPress con filtro per date: archivio completo dal settembre 2014 "
+                         "(circa 57.000 articoli, tutto il sito)")
+
+    def normalizza(self, url):
+        return super().normalizza(url).rstrip("/")
+
+
 # ------------------------------------------------------------------ SpazioNapoli: sitemap annuali
 class SpazioNapoli(Testata):
     chiave, nome, dominio = "spazionapoli", "SpazioNapoli", "spazionapoli.it"
@@ -269,7 +288,7 @@ class AreaNapoli(Testata):
         return [SorgenteURL(f"sitemap a blocchi ({letti})", urls, _avviso(self.nome, minima, dal, "le sitemap"))]
 
 
-NAPOLI = (TuttoNapoli(), CalcioNapoli24(), AreaNapoli(), CalcioNapoli1926(), SpazioNapoli(), IlNapolista())
+NAPOLI = (TuttoNapoli(), CalcioNapoli24(), AreaNapoli(), CalcioNapoli1926(), SpazioNapoli(), IlNapolista(), NapoliPiu())
 
 
 def _registra_motori():

@@ -11,7 +11,7 @@ from . import formati as F
 from .config import FORMATI, LIMITE_PAGINE, STOP_VECCHI, VERSIONE, radice_locale
 from .destinazioni import CartellaLocale
 from .modello import Articolo, Parametri, SorgenteElenco, SorgenteURL
-from .rete import Bloccato, Rete
+from .rete import Bloccato, Rete, attiva_proxy
 from .testate import GENERICA, TESTATE, NonSupportato, per_url
 
 
@@ -265,6 +265,7 @@ def esegui(p: Parametri, destinazione=None, cartella_lavoro=None, rete=None, log
     Piattaforma: destinazione=ZipMemoria, cartella_lavoro=None. Restituisce destinazione.chiudi().
     Con esito (un dizionario) vi lascia articoli, stato e conteggi: lo usa la rassegna stampa."""
     rete = rete or Rete(log=log)
+    attiva_proxy(p, rete, log)
     lav = Lavoro(cartella_lavoro, p)
     if lav.ripresa():
         log(f"Riprendo un'estrazione interrotta: {len(lav.fatti)} indirizzi già esaminati, "
@@ -451,6 +452,7 @@ def scheda(lav, p, arts, durata, rete):
           f"  Articoli con testo parziale: {sum(a.parziale for a in arts)}",
           f"  Articoli da controllare (testo breve o poco coerente col titolo): {sum(a.sospetto for a in arts)}",
           f"  Richieste di rete in questa sessione: {rete.richieste}",
+          f"  Connessione: {'tramite proxy' if rete.proxy else 'diretta'}; dati ricevuti circa {rete.mb():.1f} MB",
           f"  Pagine di elenco o sitemap escluse dal robots.txt: {len(rete.esclusi)}", "",
           "MODALITÀ DI ESTRAZIONE DEL TESTO"]
     R += [f"  {m or 'non determinata'}: {n} articoli" for m, n in metodi.most_common()]
