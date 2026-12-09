@@ -1,6 +1,6 @@
 {
-  "motore": "1.17 (Siti_API)",
-  "generato": "2026-12-03",
+  "motore": "1.18 (Siti_API)",
+  "generato": "2026-12-09",
   "regole_generali": {
     "user_agent": "ScraperDidattico/1.0 (ricerca e didattica universitaria, Sociologia della comunicazione interculturale)",
     "pausa_predefinita_secondi": 2.0,
@@ -1099,6 +1099,162 @@
       "risorse_non_usate": [
         "archivi paginati /archivi/<sezione>/<N> (circa 10 articoli per pagina, dal più recente): alternativa per periodi recenti",
         "quotazioni e meteo: non pertinenti"
+      ]
+    },
+    {
+      "chiave": "skytg24",
+      "nome": "Sky TG24",
+      "sito": "https://tg24.sky.it",
+      "dominio": "tg24.sky.it",
+      "lingua": "it",
+      "gruppo": "italiane",
+      "stato": "attiva",
+      "piattaforma_sito": "CMS proprio (Adobe Experience Manager)",
+      "modalita": {
+        "data": {
+          "disponibile": true,
+          "copertura_dal": "2017-01-01",
+          "copertura": "sitemap semestrali per sezione, con la data nell'indirizzo",
+          "come": "sitemap per sezione e per semestre dal 2017 (circa 50 serie, comprese le redazioni regionali), con la data nell'indirizzo; video, approfondimenti senza data e speciali esclusi",
+          "fonti_consentite": [
+            "auto",
+            "archivio",
+            "wayback",
+            "gdelt"
+          ],
+          "fonte_predefinita": "auto"
+        },
+        "parole_con_ricerca_del_sito": {
+          "disponibile": false,
+          "motore": null,
+          "solo_parole_intere": false,
+          "profondita": null,
+          "se_non_arriva_al_periodo": null,
+          "motivo_se_assente": "la ricerca del sito (/common/gsa_search.html) è esclusa dal robots.txt e non c'è un'API pubblica: le parole chiave si usano come filtro sugli articoli del periodo"
+        },
+        "parole_come_filtro": {
+          "disponibile": true,
+          "cerca_in": [
+            "testo",
+            "titolo"
+          ],
+          "nota": "con cerca_in=titolo gli articoli senza le parole nell'indirizzo non vengono scaricati"
+        },
+        "elenco": {
+          "disponibile": true,
+          "solo_prima_pagina": true,
+          "paginazione": null,
+          "pagine": "sezioni (/politica, /cronaca…): solo la prima pagina, le successive si caricano con JavaScript"
+        },
+        "link": {
+          "disponibile": true
+        },
+        "wayback": {
+          "disponibile": true,
+          "efficiente": false,
+          "nota": "efficiente: la data è nell'indirizzo"
+        },
+        "gdelt": {
+          "disponibile": true,
+          "sperimentale": true,
+          "parole": "in inglese (parole_gdelt)",
+          "nota": "copertura buona"
+        },
+        "rss": {
+          "nel_motore": false,
+          "nota": "feed di sezione non usati"
+        }
+      },
+      "vincoli": {
+        "robots_txt": "consente gli articoli; esclude /tags/, /news/, /stories/ (salvo le singole storie), la ricerca e diverse vecchie sezioni; nessun Crawl-delay per gli altri bot (solo per bingbot, 10 s)",
+        "crawl_delay_secondi": null,
+        "pausa_minima_secondi": 1.0,
+        "testo": "integrale (nessun paywall)",
+        "paywall": "mai aggirato: gli articoli riservati hanno il testo che la testata rende pubblico"
+      },
+      "consigli": "Per un periodo breve la lettura delle sitemap richiede 1-2 minuti (circa 50 file per semestre); per parole chiave usare il filtro, anche solo sul titolo.",
+      "risorse_non_usate": [
+        "la data di pubblicazione è il testo visibile di <time class=\"c-hero__date\"> («01 giu 2023 - 07:00»): il JSON-LD e l'attributo datetime riportano la data di migrazione o di ultima modifica e non si usano",
+        "sitemap.gnews.xml (ultime 48 ore) e sitemap mensili dei video (sitemap.video.*), non usate",
+        "trovata con il sondaggio diretto (9 dicembre 2026), senza reverse-api-engineer"
+      ]
+    },
+    {
+      "chiave": "lindipendente",
+      "nome": "L'Indipendente",
+      "sito": "https://www.lindipendente.online",
+      "dominio": "lindipendente.online",
+      "lingua": "it",
+      "gruppo": "italiane",
+      "stato": "attiva",
+      "piattaforma_sito": "WordPress (Elementor, MemberPress)",
+      "modalita": {
+        "data": {
+          "disponibile": true,
+          "copertura_dal": "2020-09-01",
+          "copertura": "completo tramite API WordPress",
+          "come": "API REST di WordPress con filtro per date: archivio completo dal settembre 2020 (circa 21.000 articoli, comprese le brevi «Flash»)",
+          "fonti_consentite": [
+            "auto",
+            "archivio",
+            "ricerca",
+            "wayback",
+            "gdelt"
+          ],
+          "fonte_predefinita": "auto"
+        },
+        "parole_con_ricerca_del_sito": {
+          "disponibile": true,
+          "motore": "API REST di WordPress con ricerca e filtro per date",
+          "solo_parole_intere": false,
+          "profondita": "filtro per date sul sito",
+          "se_non_arriva_al_periodo": "passa da solo all'archivio per data",
+          "motivo_se_assente": null
+        },
+        "parole_come_filtro": {
+          "disponibile": true,
+          "cerca_in": [
+            "testo",
+            "titolo"
+          ],
+          "nota": "con cerca_in=titolo gli articoli senza le parole nell'indirizzo non vengono scaricati"
+        },
+        "elenco": {
+          "disponibile": true,
+          "solo_prima_pagina": false,
+          "paginazione": "{base}/page/{n}/",
+          "pagine": "categorie (/category/attualita/, /category/focus/…) paginate con /page/N/"
+        },
+        "link": {
+          "disponibile": true
+        },
+        "wayback": {
+          "disponibile": true,
+          "efficiente": false,
+          "nota": "efficiente: la data è nell'indirizzo"
+        },
+        "gdelt": {
+          "disponibile": true,
+          "sperimentale": true,
+          "parole": "in inglese (parole_gdelt)",
+          "nota": "copertura scarsa"
+        },
+        "rss": {
+          "nel_motore": false,
+          "nota": "/feed/"
+        }
+      },
+      "vincoli": {
+        "robots_txt": "consente gli articoli; esclude /wp-admin/, i PDF dei Monthly Report e alcune pagine promozionali",
+        "crawl_delay_secondi": null,
+        "pausa_minima_secondi": 1.0,
+        "testo": "integrale per gli articoli liberi; gli approfondimenti riservati agli abbonati (soprattutto «Focus») mostrano solo l'attacco e sono segnalati come parziali",
+        "paywall": "mai aggirato: gli articoli riservati hanno il testo che la testata rende pubblico"
+      },
+      "consigli": "Archivio per data o parole chiave con la ricerca dell'API; gli articoli «Focus» riservati hanno solo l'attacco (si possono scartare con escludi_riservati).",
+      "risorse_non_usate": [
+        "nelle brevi il primo <h1> è il nome della rubrica («Flash»): il titolo si prende dal widget del titolo",
+        "trovata con il sondaggio diretto (9 dicembre 2026), senza reverse-api-engineer"
       ]
     },
     {

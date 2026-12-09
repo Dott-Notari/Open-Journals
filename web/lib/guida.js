@@ -1,4 +1,4 @@
-// Istruzioni per testata, campo per campo. Riscritte a partire da regole_testate.json (motore 1.16):
+// Istruzioni per testata, campo per campo. Riscritte a partire da regole_testate.json (motore 1.18):
 // quando il motore cambia, si aggiorna il JSON e si rileggono queste righe.
 export const GUIDA = {
   ilgiornale: {
@@ -91,6 +91,20 @@ export const GUIDA = {
     elenco: "Sezioni con tutte le pagine, per esempio /mondo, e pagine degli autori.",
     passato: "Wayback qui non serve quasi mai.",
     consiglio: "Con parole chiave lascia attiva la ricerca del sito: è rapida e precisa.",
+  },
+  skytg24: {
+    periodo: "Archivio dal 2017, dalle sitemap di ogni sezione divise per semestre, comprese le redazioni regionali. Video, approfondimenti senza data e speciali sono esclusi.",
+    parole: "La ricerca del sito è esclusa dal robots.txt: le parole filtrano gli articoli raccolti.",
+    elenco: "Delle sezioni, per esempio /politica o /cronaca, si legge solo la prima pagina: le successive si caricano con JavaScript.",
+    passato: "Wayback non serve: le sitemap arrivano già al 2017.",
+    consiglio: "Per un tema usa le parole chiave come filtro, anche solo su titolo e sommario.",
+  },
+  lindipendente: {
+    periodo: "Archivio completo dal settembre 2020, circa 21.000 articoli comprese le brevi «Flash», letto dall'API di WordPress con il filtro per date.",
+    parole: "Con le parole chiave si usa la ricerca del sito, che filtra già per data. Se nel periodo non trova nulla, la piattaforma passa da sola all'archivio.",
+    elenco: "Categorie con tutte le pagine successive, per esempio /category/attualita/ o /category/focus/.",
+    passato: "Wayback non serve: l'archivio arriva già al 2020.",
+    consiglio: "Archivio per data o parole chiave con la ricerca del sito. Gli approfondimenti «Focus» riservati agli abbonati hanno solo l'attacco e la scheda li segnala come parziali.",
   },
   sole24ore: {
     periodo: "Si cerca per data nelle sitemap delle sezioni, che risalgono più o meno indietro a seconda della sezione.",

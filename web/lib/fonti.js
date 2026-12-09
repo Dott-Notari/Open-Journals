@@ -10,7 +10,7 @@ export const RAPPORTI = { ansa: 1, corriere: 12.93, fatto: 2.45, ilgiornale: 6.6
   runrunes: 6.3, cronicauno: 5.48, elestimulo: 5.65, caraotadigital: 3.05, informe21: 0.85, avn: 1.34, telesur: 0.93,
   venezuelanalysis: 7.56, caracaschronicles: 2.84, elcarabobeno: 5.52, primicia: 4.9,
   '20minutesfr': 0.98, '20minutoses': 1.0, '3djuegos': 1.0, abc: 1.0, ara: 2.0, bfmtv: 1.0, canard: 3.45, cnews: 5.16, courrier: 3.39,
-  diariosur: 4.44, diariovasco: 10.11, efe: 1.49, elconfidencial: 5.0, elcorreo: 7.68, eldiarioes: 5.25, elespanol: 1.0, eurogamer: 8.81, rockpapershotgun: 11.13, napolipiu: 3.83,
+  diariosur: 4.44, diariovasco: 10.11, efe: 1.49, elconfidencial: 5.0, elcorreo: 7.68, eldiarioes: 5.25, elespanol: 1.0, eurogamer: 8.81, rockpapershotgun: 11.13, napolipiu: 3.83, lindipendente: 5.49, skytg24: 3.84,
   eurogameres: 8.81, europapress: 8.28, everyeye: 5.32, france24: 1.0, franceinfo: 6.53, gamedeveloper: 5.58, gameinformer: 11.71, gamerant:
   7.25, gamereactor: 8.95, gamereactores: 8.95, gamesindustry: 3.31, gamesource: 4.82, gamesradar: 5.67, hobbyconsolas: 12.15, humanite: 4.68,
   ideal: 5.33, ign: 3.32, ignespana: 3.32, ignitalia: 3.32, kotaku: 5.43, lacroix: 5.27, larazon: 6.44, latribune: 5.08, lci: 5.75, lefigaro:
@@ -39,7 +39,8 @@ export const LENTE = { vgc: 'Prima di iniziare cerca gli estremi del periodo: 2-
   courrier: 'Il robots.txt chiede 10 secondi tra le richieste: conviene un periodo breve.',
   pushsquare: 'Il robots.txt chiede 5 secondi tra le richieste.', purexbox: 'Il robots.txt chiede 5 secondi tra le richieste.',
   nintendolife: 'Il robots.txt chiede 5 secondi tra le richieste.', publico: 'Il robots.txt chiede 5 secondi tra le richieste.',
-  mediapart: 'Il robots.txt chiede 3 secondi tra le richieste.' };
+  mediapart: 'Il robots.txt chiede 3 secondi tra le richieste.',
+  skytg24: 'Prima di iniziare legge le sitemap delle sezioni del periodo (circa 50 per semestre): 1-2 minuti anche per un periodo breve.' };
 
 // Elenco delle fonti: le testate attive del motore (regole_testate.json) più YouTube
 export const FONTI = [
