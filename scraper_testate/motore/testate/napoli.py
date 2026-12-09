@@ -36,13 +36,32 @@ class _WordPress(Testata):
     paginazione = "{base}page/{n}/"
 
     def _link(self, rete, **filtri):
+        # 1.17.1: insieme all'indirizzo si prende la data di pubblicazione (date_gmt), che vale più di quella
+        # letta nella pagina: Napolipiù, per esempio, nella pagina dichiara solo la data di ultima modifica
+        if not hasattr(self, "_date_api"):
+            self._date_api = {}
         for n in range(1, 2000):
             r = rete.get(self.API, params={**filtri, "per_page": 100, "page": n, "orderby": "date",
-                                           "order": "desc", "_fields": "link"})
+                                           "order": "desc", "_fields": "link,date_gmt"})
             voci = _json(r) or []
+            for v in voci:
+                if v.get("link") and v.get("date_gmt"):
+                    d = C.parse_data(f"{v['date_gmt']}+00:00")
+                    if d:
+                        self._date_api[self.normalizza(v["link"])] = d
             yield from (v["link"] for v in voci if v.get("link"))
             if not voci or n >= int(r.headers.get("X-WP-TotalPages", 1)):
                 return
+
+    def estrai(self, html, url):
+        art = super().estrai(html, url)
+        d = getattr(self, "_date_api", {}).get(self.normalizza(url))
+        if d:
+            mancava = not art.data
+            art.data = d.isoformat()
+            if mancava:
+                art = self.valuta(art)      # toglie la nota «data mancante»
+        return art
 
     def _periodo(self, dal, al):
         return {"after": f"{dal}T00:00:00", "before": f"{al}T23:59:59"}

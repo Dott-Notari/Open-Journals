@@ -11,8 +11,9 @@ from .venezuela import VENEZUELA
 from .videogiochi import VIDEOGIOCHI
 from .francia import FRANCIA
 from .spagna import SPAGNA
+from .quarta_ondata import QUARTA
 
-TESTATE = {t.chiave: t for t in (IlGiornale(), Avvenire(), Fatto(), Ansa(), *NUOVE, *ESTERE, *NAPOLI, *VENEZUELA, *VIDEOGIOCHI, *FRANCIA, *SPAGNA)}
+TESTATE = {t.chiave: t for t in (IlGiornale(), Avvenire(), Fatto(), Ansa(), *NUOVE, *QUARTA, *ESTERE, *NAPOLI, *VENEZUELA, *VIDEOGIOCHI, *FRANCIA, *SPAGNA)}
 GENERICA = Generica()
 
 

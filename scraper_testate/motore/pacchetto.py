@@ -45,7 +45,14 @@ COPERTURA = {
     "ilnapolista": ("2010-03-24", "completo tramite API WordPress (tutto il sito, non solo la categoria Napoli)",
                     "filtro per date sul sito"),
     "napolipiu": ("2014-09-30", "completo tramite API WordPress", "filtro per date sul sito"),
+    # testate italiane della 1.18 (verifica del 9 dicembre 2026)
+    "skytg24": ("2017-01-01", "sitemap semestrali per sezione, con la data nell'indirizzo", None),
+    "lindipendente": ("2020-09-01", "completo tramite API WordPress", "filtro per date sul sito"),
 }
+
+# testate lente da segnalare nell'interfaccia (LENTE di web/lib/fonti.js), solo per le testate nuove
+LENTE = {"skytg24": "Prima di iniziare legge le sitemap delle sezioni del periodo (circa 50 per semestre): "
+                    "1-2 minuti anche per un periodo breve."}
 
 STATO = {"guardian": "non attivata: serve la chiave GUARDIAN_API_KEY, il progetto ha scelto di non usarla"}
 
@@ -216,6 +223,20 @@ def _md_interfaccia(campi):
           "e `testate/<chiave>/scheda_estrazione.txt`.",
           "- Una testata che non si può interrogare viene saltata e segnalata nella scheda della rassegna, senza fermare le altre.",
           "- `tempo_max` vale per l'insieme delle testate; `max_articoli` vale per ciascuna testata.", "",
+          "## Novità della versione 1.18 rispetto alla 1.17", "",
+          "- Due testate in più nel gruppo `italiane`: skytg24 (Sky TG24), sitemap semestrali per sezione dal 2017 con la "
+          "data nell'indirizzo, senza ricerca del sito (esclusa dal robots.txt); lindipendente (L'Indipendente), API REST "
+          "di WordPress con filtro per date e ricerca, archivio dal settembre 2020. Nuovo modulo "
+          "`motore/testate/quarta_ondata.py`.",
+          "- Sky TG24: la data di pubblicazione si legge nel testo visibile della pagina (il JSON-LD riporta date di "
+          "migrazione o di modifica); per un periodo breve la lettura delle sitemap richiede 1-2 minuti.",
+          "- L'Indipendente: gli approfondimenti riservati agli abbonati mostrano solo l'attacco e sono segnalati come "
+          "riservati e parziali (MemberPress); il testo non viene mai cercato altrove.",
+          "- Correzione della 1.17.1, ora anche sulla piattaforma: per le testate WordPress interrogate con l'API "
+          "(`napoli._WordPress`: napoletane, venezuelane, videogiochi, EFE, L'Indipendente) la data dell'articolo è "
+          "quella di pubblicazione data dall'API (`date_gmt`), non quella stimata dalla pagina, che per Napolipiù era "
+          "la data di ultima modifica.",
+          "- Nessun cambiamento nell'interfaccia del motore.", "",
           "## Novità della versione 1.17 rispetto alla 1.16", "",
           "- Testata napoletana in più nel gruppo `napoli` (7 in tutto): napolipiu (Napolipiù), API REST di WordPress "
           "con filtro per date e ricerca, archivio dal settembre 2014. Nessuna modalità elenco: il tema non ordina "
@@ -230,7 +251,7 @@ def _md_interfaccia(campi):
           "(`Rete.proxy`, `Rete.mb()`). Si può anche passare `Rete(proxy=url)`.",
           "- YouTube: nuovo campo `ParametriYT.proxy` (proxy HTTP/SOCKS per yt-dlp); con IPRoyal si aggiunge da solo una "
           "sessione sticky di 30 minuti per estrazione. Sulla piattaforma lo legge `youtube_piattaforma.py` dal secret "
-          "`YT_PROXY` (file pronti in `piattaforma/youtube_proxy/`).",
+          "`YT_PROXY`.",
           "- Nessun cambiamento nell'interfaccia del motore.", "",
           "## Novità della versione 1.16 rispetto alla 1.15", "",
           "- Testate francesi, gruppo `francesi` (16, `motore/testate/francia.py`): lemonde, lefigaro, 20minutesfr, "
@@ -308,23 +329,13 @@ L'interfaccia del motore (`esegui`, `esegui_rassegna`, `Parametri`) non cambia.
    fonti consentite, gruppo) e aggiorna ciò che nel database controlla domini e fonti. Le testate nuove nascono
    non disponibili e le accende il collaudo, come per la 0008. Deve potersi rieseguire senza danni.
 4. **Aggiorna l'interfaccia**: {passo_interfaccia}
-   **Loghi: {n_loghi} testate nuove non hanno ancora il logo** ({senza_logo}); li caricherò io in
-   `web/public/loghi/<chiave>.webp`. Il ripiego col nome della testata deve funzionare da subito, e per aggiungere
-   un logo deve bastare caricare il file con il nome giusto e, se serve, una voce in `RAPPORTI`. I loghi esistenti
-   restano come sono. I loghi già pronti sono in `08_file_piattaforma/web/public/loghi/`: copiali e aggiungi in
-   `RAPPORTI` la voce larghezza/altezza (napolipiu: 3.83).
+   {passo_loghi}
 5. **Controlla i limiti di tempo e le coperture** delle testate nuove (`consigli` e `copertura` nel JSON): valgono le
-   stesse durate massime delle altre testate; mostra all'utente il testo `consigli` della testata.
-6. **Connessione tramite proxy** (già decisa da me, non è un'eccezione da discutere):
-   - Copia i file di `08_file_piattaforma/` agli stessi percorsi: `piattaforma/youtube_piattaforma.py` e i workflow
-     `estrazione.yml` e `collaudo.yml` (in `caricamento_piattaforma.zip` stanno in `2_workflow/`). Passano il secret
-     `YT_PROXY`, già creato su GitHub, al passo di estrazione e di collaudo. YouTube lo usa sempre.
-   - Per le testate il proxy è un'**opzione dell'estrazione**: `Parametri.proxy` (booleano, predefinito `False`).
-     Con `True` il motore legge `YT_PROXY` dall'ambiente e fa passare da lì tutte le richieste; la scheda di
-     estrazione riporta «Connessione: tramite proxy» e i MB ricevuti.
-   - Nell'interfaccia: una casella «Connessione tramite proxy» nelle impostazioni dell'estrazione e della rassegna,
-     **visibile solo al docente**; il valore va salvato nei parametri dell'estrazione e passato a `Parametri(proxy=…)`.
-   - Rinnova il controllo dei parametri lato database, se ne esiste uno, per accettare il campo `proxy`.
+   stesse durate massime delle altre testate; mostra all'utente il testo `consigli` della testata.{lente}
+6. **Connessione tramite proxy e workflow: già online, non toccarli.** Dalla 1.17 la piattaforma ha il secret
+   `YT_PROXY` nei passi di estrazione e di collaudo, la casella «Connessione tramite proxy» (solo docente) e
+   `Parametri(proxy=…)`. Restano come sono; controlla solo che, dopo la sostituzione di `scraper_testate/`,
+   `Parametri.proxy` sia ancora passato al motore. {file_extra}
 7. **Nessuna dicitura di prova o test nell'interfaccia**: niente «prova», «test», «sperimentale» o simili in
    etichette, guida, messaggi o nomi visibili. Le opzioni hanno nomi neutri.
 8. **Restituiscimi** l'elenco delle modifiche, i file modificati completi (o un nuovo zip con la stessa struttura
@@ -369,8 +380,7 @@ piattaforma è in caricamento_piattaforma.zip, dentro lo stesso zip.»
 6. Dopo la pubblicazione, sostituisci `caricamento_piattaforma.zip` con il nuovo stato della piattaforma.
 
 ## Loghi
-I {n_loghi} loghi mancanti si raccolgono con `Siti_API/Loghi_testate_nuove.xlsx` e si caricano dopo, in
-`web/public/loghi/<chiave>.webp`: la piattaforma mostra il nome della testata finché il logo manca.
+{leggimi_loghi}
 
 ## Quando rigenerare il pacchetto
 Dopo ogni aggiornamento del motore o nuova prova:
@@ -401,6 +411,35 @@ def stato_online(cartella):
             "gruppi": {t.get("gruppo") for t in online.get("testate", [])}, "loghi": loghi, "migrazioni": migr}
 
 
+CARTELLA_EXTRA = "file_piattaforma"    # file da copiare tali e quali sulla piattaforma (loghi, workflow…)
+
+
+def _misure_webp(f):
+    """Larghezza e altezza di un file WebP (VP8X, VP8L o VP8), senza librerie esterne."""
+    b = Path(f).read_bytes()[:40]
+    if b[:4] != b"RIFF" or b[8:12] != b"WEBP":
+        return None
+    tipo = b[12:16]
+    if tipo == b"VP8X":
+        return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+    if tipo == b"VP8L":
+        v = int.from_bytes(b[21:25], "little")
+        return 1 + (v & 0x3FFF), 1 + ((v >> 14) & 0x3FFF)
+    if tipo == b"VP8 ":
+        return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+    return None
+
+
+def loghi_pronti(cartella):
+    """{chiave: larghezza/altezza} dei loghi in <cartella>/file_piattaforma/web/public/loghi/."""
+    out = {}
+    for f in sorted((Path(cartella) / CARTELLA_EXTRA / "web" / "public" / "loghi").glob("*.webp")):
+        m = _misure_webp(f)
+        if m and m[1]:
+            out[f.stem] = round(m[0] / m[1], 2)
+    return out
+
+
 def scrivi_pacchetto(cartella=None, log=print):
     from .config import radice_locale
     from .schede import ultimi_esiti
@@ -427,13 +466,33 @@ def scrivi_pacchetto(cartella=None, log=print):
         per_gruppo.setdefault(t["gruppo"], []).append(t["chiave"])
     ordine_gruppi = list(dict.fromkeys(t["gruppo"] for t in testate))
     num = max([int(m[:4]) for m in on["migrazioni"] if m[:4].isdigit()] or [9]) + 1
-    senza_logo = [t["chiave"] for t in testate if t["chiave"] not in on["loghi"] and t.get("stato") == "attiva"]
+    pronti_loghi = loghi_pronti(cartella)
+    senza_logo = [t["chiave"] for t in testate if t["chiave"] not in on["loghi"] | set(pronti_loghi)
+                  and t.get("stato") == "attiva"]
+    extra = cartella / CARTELLA_EXTRA
+    altri_extra = sorted(str(f.relative_to(extra)) for f in extra.rglob("*")
+                         if f.is_file() and f.name not in ("LEGGIMI.md", ".DS_Store")
+                         and "loghi" not in f.parts and "scraper_testate" not in f.parts) if extra.exists() else []
     sostituzioni.update(
         versione_online=on["versione"], n_nuove=len(nuove), n_loghi=len(senza_logo),
         elenco_nuove="\n".join(f"- gruppo `{g}` ({len(ks)}): " + ", ".join(ks) for g, ks in per_gruppo.items()),
         gruppi_nuovi=", ".join(f"`{g}`" for g in per_gruppo if g not in on["gruppi"]) or "nessuno",
         tutti_gruppi=", ".join(ordine_gruppi),
         senza_logo=", ".join(senza_logo) or "nessuna",
+        passo_loghi=((f"**Loghi: {len(senza_logo)} testate nuove non hanno ancora il logo** ({', '.join(senza_logo)}); "
+                      "li caricherò io in `web/public/loghi/<chiave>.webp`. Il ripiego col nome della testata deve "
+                      "funzionare da subito, e per aggiungere un logo deve bastare caricare il file con il nome giusto "
+                      "e, se serve, una voce in `RAPPORTI`. " if senza_logo else "") +
+                     "I loghi esistenti restano come sono. "),
+        lente="".join(f"\n   Aggiungi a `LENTE` di `web/lib/fonti.js` la voce `{k}`: «{v}»"
+                      for k, v in LENTE.items() if k in {t["chiave"] for t in nuove}),
+        loghi_pronti=("I loghi delle testate nuove sono già pronti in `08_file_piattaforma/web/public/loghi/` (" +
+                      ", ".join(f"{k}.webp" for k in pronti_loghi) + "): copiali in `web/public/loghi/` e aggiungi in "
+                      "`RAPPORTI` di `web/lib/fonti.js` le voci larghezza/altezza (" +
+                      ", ".join(f"{k}: {v}" for k, v in pronti_loghi.items()) + ").") if pronti_loghi else "",
+        file_extra=("Gli altri file di `08_file_piattaforma/` vanno copiati agli stessi percorsi: " +
+                    ", ".join(f"`{x}`" for x in altri_extra) + ".") if altri_extra else
+                   "`08_file_piattaforma/` contiene solo i loghi.",
         passo_interfaccia=(
             "aggiungi i gruppi nuovi (" + ", ".join(g for g in per_gruppo if g not in on["gruppi"]) +
             ") nella griglia delle fonti e nella rassegna stampa (caselle per gruppo: " + ", ".join(ordine_gruppi) +
@@ -442,6 +501,13 @@ def scrivi_pacchetto(cartella=None, log=print):
             "nessun gruppo nuovo: le testate nuove entrano nei gruppi esistenti. Aggiungile a `web/lib/fonti.js` "
             "(nome, gruppo, ordine) e, se la guida elenca le testate del gruppo, anche lì. Non toccare il resto."),
         migrazione=f"{num:04d}_motore_{versione_file.replace('.', '')}.sql")
+    sostituzioni["passo_loghi"] += sostituzioni["loghi_pronti"]
+    sostituzioni["leggimi_loghi"] = (
+        (f"I loghi delle testate nuove ({', '.join(pronti_loghi)}) sono già nel pacchetto, in "
+         f"`08_file_piattaforma/web/public/loghi/`. " if pronti_loghi else "") +
+        (f"I {len(senza_logo)} loghi mancanti si raccolgono con `Siti_API/Loghi_testate_nuove.xlsx` e si caricano "
+         "dopo, in `web/public/loghi/<chiave>.webp`: la piattaforma mostra il nome della testata finché il logo manca."
+         if senza_logo else "Non mancano loghi."))
     (cartella / "00_LEGGIMI.md").write_text(LEGGIMI.format(**sostituzioni), encoding="utf-8")
     (cartella / "01_ISTRUZIONI_PER_CLAUDE.md").write_text(ISTRUZIONI.format(**sostituzioni), encoding="utf-8")
     (cartella / "02_regole_testate.json").write_text(json.dumps(dati, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -492,7 +558,7 @@ def scrivi_pacchetto(cartella=None, log=print):
             z.write(f, f.name)
         if (cartella / "caricamento_piattaforma.zip").exists():
             z.write(cartella / "caricamento_piattaforma.zip", "caricamento_piattaforma.zip")
-        extra = cartella / "youtube_proxy"
+        extra = cartella / CARTELLA_EXTRA
         for f in sorted(extra.rglob("*")) if extra.exists() else []:
             if f.is_file() and f.name not in ("LEGGIMI.md", ".DS_Store") and "scraper_testate" not in f.parts:
                 z.write(f, "08_file_piattaforma/" + str(f.relative_to(extra)))

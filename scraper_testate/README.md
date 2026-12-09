@@ -85,6 +85,13 @@ Escluse: GameSpot, Destructoid, GamesVillage (anti-bot), Eurogamer Italia (riman
 
 Escluse con motivo in `schede.ESCLUSE`: Libération, Le Parisien, Les Échos, Le Point, Marianne, AFP, Cadena SER, Nivel20 (anti-bot o 403), El Periódico (406), RTVE (robots.txt esclude i .xml), La Voz de Galicia (Crawl-delay 60 s), La Vanguardia (archivio per data dietro AWS WAF con CAPTCHA), MeriStation (articoli 403 allo User-Agent dichiarato), Zonared (sitemap senza date), DeVuego (catalogo), GameSpot España (non esiste), gamestorrents.com (pirateria).
 
+**Sky TG24 e L'Indipendente (gruppo `italiane`, dalla 1.18).** In `motore/testate/quarta_ondata.py`, ricognizione del 9 dicembre 2026 senza reverse-api-engineer.
+
+| Testata | Metodo |
+|---|---|
+| `skytg24` | circa 50 serie di sitemap per sezione, una per semestre (`sitemap.<sezione>.AAAA.p1.xml` gennaio-giugno, `p2` luglio-dicembre), dal 2017; la data è nell'indirizzo. Esclusi video, approfondimenti senza data e speciali. Data e ora di pubblicazione dal testo visibile di `time.c-hero__date` (il JSON-LD riporta date di migrazione). Ricerca del sito esclusa dal robots.txt |
+| `lindipendente` | API REST di WordPress con filtro per date e ricerca, dal settembre 2020; gli approfondimenti riservati agli abbonati (MemberPress) danno solo l'attacco e sono segnalati |
+
 **Ricerca per parole chiave con il motore della testata.** Con `data … --parole`, sulle testate che lo consentono le parole vengono cercate nel motore di ricerca del sito invece di scaricare tutto l'archivio del periodo. Su periodi lunghi è molto più veloce. Gli articoli proposti vengono poi scaricati e verificati, come sempre. Le testate interessate sono:
 
 | Testata | Motore |

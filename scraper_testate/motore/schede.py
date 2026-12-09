@@ -355,6 +355,41 @@ S["napolipiu"] = dict(
     altre=["trovata con il sondaggio diretto (3 dicembre 2026), senza reverse-api-engineer"],
     consigli="Archivio per data o parole chiave con la ricerca dell'API.",
 )
+S["skytg24"] = dict(
+    nome="Sky TG24", sito="https://tg24.sky.it", piattaforma="CMS proprio (Adobe Experience Manager)",
+    archivio=("sì, dal 2017", "circa 50 serie di sitemap per sezione (cronaca, politica, mondo, economia, sport, "
+                              "spettacolo, tecnologia, le redazioni regionali…), una per semestre (p1 gennaio-giugno, "
+                              "p2 luglio-dicembre); la data è nell'indirizzo, quindi si scaricano solo gli articoli "
+                              "del periodo. Esclusi i video, gli approfondimenti senza data e gli speciali"),
+    ricerca=("no", "la ricerca del sito (/common/gsa_search.html) è esclusa dal robots.txt e non c'è un'API pubblica: "
+                   "le parole chiave si usano come filtro sugli articoli del periodo"),
+    elenchi="sezioni (/politica, /cronaca…): solo la prima pagina, le successive si caricano con JavaScript",
+    rss="feed di sezione non usati", testo="integrale (nessun paywall)",
+    robots="consente gli articoli; esclude /tags/, /news/, /stories/ (salvo le singole storie), la ricerca e "
+           "diverse vecchie sezioni; nessun Crawl-delay per gli altri bot (solo per bingbot, 10 s)",
+    wayback="efficiente: la data è nell'indirizzo", gdelt="copertura buona",
+    altre=["la data di pubblicazione è il testo visibile di <time class=\"c-hero__date\"> («01 giu 2023 - 07:00»): "
+           "il JSON-LD e l'attributo datetime riportano la data di migrazione o di ultima modifica e non si usano",
+           "sitemap.gnews.xml (ultime 48 ore) e sitemap mensili dei video (sitemap.video.*), non usate",
+           "trovata con il sondaggio diretto (9 dicembre 2026), senza reverse-api-engineer"],
+    consigli="Per un periodo breve la lettura delle sitemap richiede 1-2 minuti (circa 50 file per semestre); "
+             "per parole chiave usare il filtro, anche solo sul titolo.",
+)
+S["lindipendente"] = dict(
+    nome="L'Indipendente", sito="https://www.lindipendente.online", piattaforma="WordPress (Elementor, MemberPress)",
+    archivio=("sì, dal settembre 2020", "API REST di WordPress con filtro per date (verificato su marzo 2023); "
+                                        "circa 21.000 articoli, di cui circa 8.500 brevi «Flash»"),
+    ricerca=("sì", "API REST di WordPress con ricerca e filtro per date"),
+    elenchi="categorie (/category/attualita/, /category/focus/…) paginate con /page/N/",
+    rss="/feed/", testo="integrale per gli articoli liberi; gli approfondimenti riservati agli abbonati (soprattutto "
+                        "«Focus») mostrano solo l'attacco e sono segnalati come parziali",
+    robots="consente gli articoli; esclude /wp-admin/, i PDF dei Monthly Report e alcune pagine promozionali",
+    wayback="efficiente: la data è nell'indirizzo", gdelt="copertura scarsa",
+    altre=["nelle brevi il primo <h1> è il nome della rubrica («Flash»): il titolo si prende dal widget del titolo",
+           "trovata con il sondaggio diretto (9 dicembre 2026), senza reverse-api-engineer"],
+    consigli="Archivio per data o parole chiave con la ricerca dell'API; gli articoli «Focus» riservati hanno solo "
+             "l'attacco (si possono scartare con escludi_riservati).",
+)
 
 ESCLUSE = {
     "The Times / The Sunday Times": "robots.txt «Disallow: /» per tutti: nessun accesso automatico consentito",

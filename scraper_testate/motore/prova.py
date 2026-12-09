@@ -44,6 +44,9 @@ PIANO = {
     "spazionapoli": ("data", date(2020, 1, 1), 2, None),
     "ilnapolista": ("data", date(2011, 1, 1), 2, None),
     "napolipiu": ("data", date(2015, 3, 1), 2, None),
+    "skytg24": ("data", date(2017, 1, 1), 1, None),
+    "lindipendente": ("data", date(2020, 9, 1), 2, None),
+    "lindipendente_parole": ("data", date(2020, 9, 1), 30, None),
     "calcionapoli1926_parole": ("data", date(2017, 1, 1), 30, None),
     "ilnapolista_parole": ("data", date(2011, 1, 1), 30, None),
     "napolipiu_parole": ("data", date(2015, 3, 1), 30, None),
@@ -73,9 +76,11 @@ ELENCHI = {
     "elmundo": "https://www.elmundo.es/espana.html",
     "calcionapoli1926": "https://www.calcionapoli1926.it/interviste/",
     "ilnapolista": "https://www.ilnapolista.it/category/napoli/",
+    "lindipendente": "https://www.lindipendente.online/category/attualita/",
+    "skytg24": "https://tg24.sky.it/politica",
 }
 # pagine elenco che il sito non permette di sfogliare oltre la prima: si provano sugli ultimi giorni
-SOLO_PRIMA_PAGINA = ("corriere", "manifesto", "sole24ore", "independent", "mirror", "elmundo", "libero")
+SOLO_PRIMA_PAGINA = ("skytg24", "corriere", "manifesto", "sole24ore", "independent", "mirror", "elmundo", "libero")
 for _k, _u in ELENCHI.items():
     PIANO.setdefault(f"{_k}_elenco", ("elenco", OGGI - timedelta(days=2), 3, _u) if _k in SOLO_PRIMA_PAGINA
                      else ("elenco", OGGI - timedelta(days=20), 5, _u))
